@@ -1,0 +1,3 @@
+8b2cfc92521b0a6f28fe980dd76d1e0b39dfc221d82f08c2d7630774af22c79a  build-bridge/bootloader/bootloader.bin
+7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820  build-bridge/partition_table/partition-table.bin
+9af9a134e0953f3c08aa45ada9c48e6aed2c9bfe25880212c00f8b44ab1393b2  build-bridge/mqdr_crsf.bin

@@ -1,0 +1,237 @@
+*{box-sizing:border-box}
+body{margin:auto;padding:0 4vw 32px;max-width:1180px;background:#eff4f5;color:#102a35;font:16px/1.5 system-ui,sans-serif}
+.brand,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+img{border-radius:12px}
+small,p,label{color:#48616b;font-size:14px;font-weight:500}
+small,#clear{margin-left:auto}
+h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.04em;margin:28px 0 0}
+p{margin:8px 0 18px}
+h2{font-size:18px;margin:0}
+section{background:white;border:1px solid #dae5e7;padding:20px;border-radius:18px;min-width:0}
+button,select{background:#e6f4f2;color:#095e5c;padding:11px 15px;border:0;border-radius:10px;font:600 14px system-ui;cursor:pointer;min-height:44px}
+#usb{background:#086f69;color:white}
+button:hover{filter:brightness(.93)}
+button:disabled{background:#eef1f2!important;color:#465d67!important;cursor:default}
+article{display:grid;gap:14px;margin-top:14px}
+article{grid-template-columns:1.25fr 1fr}
+label,select{display:block;width:100%;margin:16px 0}
+select{margin-top:5px;background:#f1f5f6;color:#102a35}
+
+#note{margin-bottom:0}
+@media(max-width:760px){article{grid-template-columns:100%}section{padding:14px}}
+[hidden]{display:none!important}
+nav{margin-top:18px;border-bottom:1px solid #bacdd0}
+nav button{background:transparent;border-radius:0;color:#435963}
+nav [aria-pressed=true]{color:#075d59;box-shadow:inset 0 -3px #086f69}
+#status.demo{background:#ffdf96;color:#613600;padding:4px 10px;border-radius:6px}
+.gauge{display:grid;grid-template-columns:48px 1fr 88px;align-items:center;min-height:44px;font:600 15px ui-monospace,monospace}
+.gauge b{text-align:right;white-space:nowrap}
+.track,meter{width:100%;height:16px;border:0;background:#dee8ea;border-radius:4px;overflow:hidden;appearance:none}
+meter::-webkit-meter-bar{background:#dee8ea;border:0;border-radius:0;height:16px}
+meter::-webkit-meter-optimum-value{background:#08796e}
+meter::-moz-meter-bar{background:#08796e}
+.track{position:relative}
+.track:after{content:"";position:absolute;left:50%;top:0;height:100%;border-left:2px solid #102a3580}
+#states,.scale{display:flex;gap:4px;font:600 13px system-ui;color:#455964}
+#states span{flex:1;text-align:center;padding:5px 0;background:#e5edef;border-radius:5px}
+#states[data-arm="0"] span:first-child{background:#305563;color:white}
+#states[data-arm="1"] span:last-child{background:#ae400e;color:white}
+.scale{margin:16px 88px 0 48px;justify-content:space-between}
+#monitor h2{margin-bottom:8px}
+#valid{margin-left:0}
+#monitor section:first-child{padding-top:26px}
+@media(max-width:760px){.gauge{font-size:14px;grid-template-columns:40px 1fr 78px}.scale{margin-inline:40px 78px;font-size:11px}}
+#calibration{grid-column:1/-1}
+fieldset{border:0;padding:0;margin:20px 0 0;min-width:0}
+legend{font-size:14px;color:#48616b;padding:0;margin-bottom:12px}
+.pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:16px}
+.pairs input{display:block;width:100%;margin-top:4px;border:1px solid #8caaac;padding:10px;border-radius:8px;font:16px monospace}
+#adc{font:600 18px monospace;color:#086f69}
+#demoWarning,#feedback{color:#77420b}
+#exportCal:enabled{background:#086f69;color:white}
+
+#limits{grid-column:1/-1}
+#limits h3{font-size:16px;margin-bottom:6px}
+.servo-grid{grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr))}
+.servo{margin:0;border-top:1px solid #bacdd0}
+.servo legend{font-weight:700;color:#102a35;padding-right:10px}
+#limitStatus{font-weight:600;color:#08665f}
+#limitStatus.error{color:#a22f14}
+#limits input[aria-invalid=true]{border:2px solid #a22f14}
+#limits select{margin-bottom:0}
+
+#monitor{grid-template-columns:minmax(0,1fr)}
+
+.battery output{margin-left:auto;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.battery strong{color:#874600;font-size:14px}
+.battery p{margin:4px 0 0}
+
+.helpTitle,.helpTop{display:flex;align-items:center;gap:10px}
+.helpTitle{gap:2px}
+.helpTitle button{display:grid;place-items:center;flex:0 0 44px;width:44px;padding:0;border-radius:10px;font-size:inherit;background:transparent;color:#086f69}
+.helpTitle button:hover{background:#e6f4f2}
+.benchWarning{background:#fff3de;color:#693904;padding:12px;border-radius:10px}
+#voltageHelp{box-sizing:border-box;width:min(560px,94vw);max-height:88dvh;padding:0 18px 20px;border:0;border-radius:16px;color:inherit;overscroll-behavior:contain}
+#voltageHelp::backdrop{background:#102a3599}
+.helpTop{position:sticky;top:0;background:white;padding:14px 0;justify-content:space-between}
+#voltageHelp :is(ol,ul){padding-left:22px;font-size:15px}
+#voltageHelp li{margin-bottom:10px}
+#helpDetails summary{cursor:pointer;padding:12px 0;color:#075d59;font-weight:650}
+
+
+summary{cursor:pointer;font-weight:700;padding:12px 0}
+:focus-visible{outline:3px solid #935200;outline-offset:3px}
+#applyHint:empty,#txHint:empty{display:none}
+/* Keep software versions visible without covering the last controls. */
+body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+.versionFooter{position:fixed;inset:auto 0 0;z-index:5;background:#f8fbfb;border-top:1px solid #c7d8da;color:#48616b;font-size:.8rem;padding:10px 4vw calc(10px + env(safe-area-inset-bottom,0px))}
+.versionFooter>div{max-width:1180px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:6px 16px;flex-wrap:wrap}
+.versionFooter span{overflow-wrap:anywhere;min-width:0}
+@media(max-width:500px){.versionFooter>div{display:grid;grid-template-columns:1fr;gap:2px}.versionFooter{padding-top:7px;padding-bottom:calc(7px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:600px){
+  nav{display:flex;margin-top:4px}
+  nav button{flex:1;min-width:0;padding-inline:4px}
+  button{max-width:100%;white-space:normal;height:auto;min-height:44px}
+}
+#update{gap:16px}
+#update h1,#update>p{margin-bottom:0}
+#fwStart{color:white;background:#086f69}
+#fwHash,#fwState{overflow-wrap:anywhere}
+#fwProgress{width:100%;accent-color:#086f69}
+#fwState:not(:empty){padding:12px;background:#eef6f6;border-radius:10px}
+@media(max-width:380px){nav button{font-size:13px;padding-inline:2px}}
+
+main{display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px;align-items:start}
+.content{min-width:0}
+.content>section{margin-top:14px}
+#pageTitle{margin-top:12px}
+#update{grid-template-columns:minmax(0,1fr)}
+nav{display:grid;position:sticky;top:12px;gap:4px;padding:8px;background:white;border:1px solid #dae5e7;border-radius:16px}
+nav button{border-radius:9px;text-align:left;padding:12px}
+nav [aria-pressed=true]{background:#dcf5f2;box-shadow:inset 3px 0 #086f69}
+nav label,nav select{display:none}
+@media(max-width:760px){
+  main{display:block}
+  nav{display:flex;align-items:center;gap:10px;top:0;z-index:2;margin-top:8px}
+  nav button{display:none}
+  nav label,nav select{display:block;margin:0;width:auto}
+  nav select{flex:1;min-width:0;font-size:16px;padding:8px}
+  #pageTitle{font-size:24px}
+  :focus-visible{scroll-margin-top:80px}
+}
+
+#update .pairs label{margin:12px 0}
+#update select{margin-bottom:0}
+#update h2+p{margin-top:4px}
+
+/* Shared connection bar */
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid #c7d8da}
+.brand{font-weight:750;min-height:44px;gap:7px}
+.brand img{width:1.2em;height:1.2em;border-radius:4px}
+#diagnostics{min-width:0;max-width:100%;text-align:right;flex:0 1 620px}
+.connection,#usbControls,.usbStatus{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+#usbControls{min-width:0;flex:1}
+#knownPorts{width:min(100%,214px);min-width:0;margin:0;background:white;border:1px solid #c1d4d6;color:#17353d;text-overflow:ellipsis}
+#openKnown,#usbControls #usb{background:#086f69;color:white;white-space:nowrap}
+#usbMore{position:relative;flex:none}
+#usbToggle{display:grid;place-items:center;list-style:none;background:white;border:1px solid #c1d4d6;border-radius:10px;color:#075d59;width:44px;height:44px;padding:0;font-size:14px}
+#usbToggle::-webkit-details-marker{display:none}
+#usbMore[open] #usbToggle,#usbToggle:hover{background:#d8f2ee}
+#usbPanel{position:absolute;z-index:10;top:calc(100% + 6px);right:0;background:white;width:min(320px,92vw);text-align:left;border:1px solid #cadae0;border-radius:14px;box-shadow:0 10px 32px #102a3526;padding:8px;max-height:calc(100dvh - 145px);overflow:auto}
+#usbPanel button{width:100%;text-align:left;color:#095e5c;background:transparent}
+#usbPanel button:hover{background:#edf7f6}
+#usbControls #stop:enabled{color:#a12c1e;background:#fff1ec;white-space:nowrap}
+#usbExtra label{border-top:1px solid #d8e3e6;padding:12px 8px 0;margin:8px 0;font-weight:650}
+#usbPanel p{margin:8px;font-size:13px}
+.usbStatus{flex-wrap:wrap;gap:3px 12px;font-size:13px;margin-top:6px;overflow-wrap:anywhere}
+#status:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#70878e;margin-right:7px}
+[data-state=reading] #status:before{background:#08796e}
+[data-state=busy] #status:before,[data-state=demo] #status:before{background:#a46000}
+#device:empty,.connection:not(:has(>:not([hidden]))){display:none}
+#modeLabel{color:#075d59}
+#support,#usbNotice{font-size:13px;margin:3px 0 0}
+#usbNotice{color:#89451a}
+@media(max-width:850px){
+  header{display:block;padding:8px 0}
+  .brand{margin-bottom:8px}
+  #diagnostics{text-align:left}
+  .usbStatus{justify-content:flex-start}
+  #knownPorts{width:auto;flex:1;font-size:16px;padding-inline:6px}
+  #usbControls button{padding-inline:10px;font-size:14px}
+  .connection,#usbControls{gap:6px}
+}
+@media(max-width:440px){
+  #usbControls:has(#usb:not([hidden])) #knownPorts{display:none}
+  #usbControls #usb{flex:1}
+}
+
+#portDetails:empty{display:none}
+
+.bench-note{color:#536a73;font-size:14px}
+.bench-servo{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px;margin:0;padding:6px 0;border-top:1px solid #d5e0e1;font-size:14px}
+.bench-servo input[type=range],#benchShared [data-id=motor]{width:100%;touch-action:none}
+.bench-servo input[type=range]{margin:0;min-width:0;min-height:44px}
+.bench-servo output,#benchShared [data-id=motorValue]{float:right;font-weight:700;color:#075d59}
+.bench-servo output{text-align:right}
+.bench-servo small{font-size:12px;color:#536a73}
+.bench-row{display:flex;gap:6px;margin:6px 0}
+.bench-row button{margin:0;width:auto;min-width:0;flex:1;padding:6px 4px;font-size:14px}
+.bench-row [data-id=saveCenters]{flex:2;background:#006d70;color:white}
+.bench-row [data-id=servoStop]{background:#b13732;color:white}
+.bench-row button:disabled{background:#e5e9e9;color:#586566}
+.bench-warning{background:#fff3de;color:#693904;padding:12px;border-radius:10px}#benchShared hr{border:0;border-top:1px solid #d5e0e1;margin:24px 0}
+
+/* Firmware release history */
+.fw-field{min-width:0}
+.fw-field-title{display:flex;align-items:center;gap:4px;min-height:44px}
+#update .fw-field-title label{width:auto;margin:0}
+/* Glyphs follow the surrounding type; controls retain 44px hit areas. */
+.helpTitle button svg,#usbToggle svg{display:block;width:1em;height:1em;flex:none}
+
+.cal-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.cal-metrics>div{background:#edf5f5;padding:12px;border-radius:12px}.cal-metrics small{display:block;margin:0}.cal-metrics output{display:block;font:700 24px/1.5 system-ui;color:#075d59}.cal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:14px}.cal-point{padding:14px;border:1px solid #dae5e7;border-radius:12px;min-width:0}.cal-point h3{margin:0 0 6px;font-size:16px}.cal-point input{display:block;width:100%;margin-top:5px}.cal-point input[type=number]{background:#f1f5f6;border:1px solid #aebfc2;padding:10px;border-radius:8px;font:inherit}.cal-point input[type=range]{accent-color:#086f69}.cal-point button{width:100%}.cal-anchor{font-size:13px;margin:6px 0;color:#48616b}.cal-yes,.cal-no{font-size:13px;font-weight:650;color:#075d59}.cal-no{color:#874600}.cal-point p:empty{display:none}
+
+/* Monitor */
+#monitor .monitor-signal h2{margin:0}
+#monitorSource{margin-left:0;color:#095e5c;font-weight:700}
+.monitor-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));column-gap:32px;margin:10px 0}
+#monitor meter{display:block}
+.monitor-channels{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;font-size:15px}
+.monitor-channels th:first-child{width:25%}
+.monitor-channels th,.monitor-channels td{padding:9px 0;vertical-align:middle;border-bottom:1px solid #dae5e7}
+.monitor-channels :is(th,td):not(:first-child){padding-left:5%}
+.monitor-channels span{margin-left:10px;font-weight:500}
+.monitor-channels span,.monitor-channels td{color:#48616b;font-size:14px}
+.monitor-channels b{display:block;font:600 16px ui-monospace,monospace;margin-bottom:5px}
+.monitor-channels :is(th:nth-child(2),td:nth-child(2) b){color:#08665f}
+.monitor-channels :is(th:nth-child(3),td:nth-child(3) b){color:#31599a}
+.monitor-channels td:nth-child(3) meter::-webkit-meter-optimum-value{background:#3867ad}
+.monitor-channels td:nth-child(3) meter::-moz-meter-bar{background:#3867ad}
+.monitor-channels .track{height:9px}
+#monitorNote,#monitorHint{margin:10px 0 0}
+#monitorHint{font-weight:600;color:#77420b}
+@media(max-width:1020px){
+  .monitor-channels{font-size:14px}
+  .monitor-channels span{display:block;margin:0;font-size:12px;overflow-wrap:anywhere}
+  .monitor-channels th:first-child{width:31%}
+  .monitor-channels :is(th,td):not(:first-child){padding-left:3%}
+  .monitor-channels b{font-size:14px}
+}
+
+#onboarding{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+#onboarding p{margin:5px 0 0}
+#onboarding .onboardingGuide{background:#e2f5f1;border-color:#badfd9;display:flex;align-items:center;justify-content:space-between;gap:16px}
+#onboardingMode{color:#075d59;font-size:21px}
+#onboardingNext{color:#183e45;font-size:16px}
+#onboardingGo{flex:none;background:#086f69;color:white}
+#onboardingAccess{font-weight:650;color:#354e58}
+#onboardingDetails{margin:14px 0 0;display:grid;grid-template-columns: minmax(150px,34%) 1fr;font-size:14px}
+#onboardingDetails>*{border-top:1px solid #dae5e7;padding:12px 0;margin:0}
+#onboardingDetails dt{font-weight:650;padding-right:10px}
+#onboardingDetails dd{color:#365661}
+@media(max-width:600px){
+  #onboarding .onboardingGuide{display:block}
+  #onboardingGo{margin-top:14px;width:100%}
+  #onboardingDetails{display:block}
+  #onboardingDetails dt{padding-bottom:2px}
+  #onboardingDetails dd{border:0;padding-top:0}
+}

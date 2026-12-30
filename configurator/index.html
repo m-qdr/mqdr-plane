@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102a35">
+<title>MQDR Plane · Конфигуратор</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="192.png">
+<link rel="stylesheet" href="style.css">
+<script defer src="bench.js"></script>
+<script defer src="calibration.js"></script>
+<script defer src="limits.js"></script>
+<script defer src="protocol.js"></script>
+<script defer src="device_state.js"></script>
+<script defer src="diagnostics_report.js"></script>
+<script defer src="app.js"></script>
+<script defer src="firmware_catalog.js"></script>
+<script defer src="update.js"></script>
+<header>
+<div class="brand"><img src="192.png" width="20" height="20" alt=""> MQDR Plane <small id="offline">Локальная версия</small></div>
+<div id="diagnostics" role="group" aria-label="Подключение USB">
+<div class="connection">
+<div id="usbControls">
+<select id="knownPorts" aria-label="Разрешённые USB-порты" aria-describedby="portHint portDetails support" disabled><option value="">Поиск портов…</option></select>
+<button id="openKnown" aria-describedby="portHint portDetails support" disabled>Подключить</button>
+<button id="usb" aria-describedby="support" disabled>Подключить USB</button>
+<button id="stop" disabled hidden>Отключить</button>
+</div>
+<details id="usbMore">
+<summary id="usbToggle" aria-label="Действия USB" title="Действия USB"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary>
+<div id="usbPanel">
+<button id="demo">Демо</button>
+<div id="usbExtra">
+<div id="newPort"></div>
+<button id="reloadPorts" disabled>Обновить список</button>
+<label><input type="checkbox" id="autoUSB" disabled aria-describedby="autoHint"> Автоподключение USB</label>
+<p id="autoHint" role="status"></p>
+<p id="portDetails"></p>
+<p id="portHint" role="status"></p>
+</div>
+</div>
+</details>
+</div>
+<div class="usbStatus"><strong id="status" role="status">Нет подключения</strong><code id="device"></code><span id="modeLabel" role="status">Режим платы пока неизвестен</span></div>
+<p id="support"></p>
+<p id="usbNotice" role="status" hidden></p>
+</div>
+</header>
+<main>
+<nav aria-label="Разделы">
+<label for="mobileNav">Раздел</label><select id="mobileNav"></select>
+<button id="onboardingTab" aria-controls="onboarding" aria-pressed="true">Подключение</button>
+<button id="monitorTab" aria-controls="monitor" aria-pressed="false">Монитор</button>
+<button id="diagnosticTab" aria-controls="diagnostic" aria-pressed="false">Диагностика USB</button>
+<button id="limitsTab" aria-controls="limits" aria-pressed="false">Газ и сервоприводы</button>
+<button id="calibrationTab" aria-controls="calibration" aria-pressed="false">Калибровка напряжения</button>
+<button id="telemetryTab" aria-controls="telemetry" aria-pressed="false">Телеметрия</button>
+<button id="benchTab" aria-controls="bench" aria-pressed="false">Стендовый режим</button>
+<button id="updateTab" aria-controls="update" aria-pressed="false">Прошивка</button>
+</nav>
+<div class="content">
+<h1 id="pageTitle" tabindex="-1">Подключение</h1>
+<article id="onboarding">
+<section class="onboardingGuide">
+<div role="status" aria-atomic="true">
+<h2 id="onboardingMode"></h2>
+<p id="onboardingNext"></p>
+</div>
+<button id="onboardingGo" hidden></button>
+</section>
+<section>
+<h2>Параметры платы</h2>
+<p id="onboardingRead"></p>
+<p id="onboardingAccess"></p>
+<dl id="onboardingDetails" hidden>
+<dt>Газ и сервоприводы</dt><dd id="onboardingLimits"></dd>
+<dt>Калибровка напряжения</dt><dd id="onboardingCal"></dd>
+<dt>Телеметрия</dt><dd id="onboardingTx"></dd>
+<dt>Стендовый режим</dt><dd id="onboardingBench"></dd>
+</dl>
+</section>
+</article>
+<article id="update" hidden>
+<h2>Обновить ESP32-C6</h2>
+<p>Для ESP32-C6 с памятью 4 МБ и совместимыми загрузчиком и разметкой MQDR Plane. Установленная версия не ограничивает обновление. Загрузчик, разметка и NVS с калибровкой и профилем остаются на месте.</p>
+<section>
+<h2>1. Выберите прошивку</h2>
+<div class="pairs">
+<div class="fw-field"><div class="fw-field-title"><label for="fwKind">Назначение</label></div><select id="fwKind">
+<option value="">Выберите образ</option>
+<option value="service">Service · запись настроек</option>
+<option value="main">Main · основная прошивка</option>
+</select></div>
+<div class="fw-field"><div class="fw-field-title"><label for="fwVersion">Версия</label></div><select id="fwVersion" disabled><option value="">Сначала выберите назначение</option></select></div>
+</div>
+<p id="fwCatalogStatus" role="status">Загружаем список прошивок…</p>
+<p id="fwImage" role="status"></p>
+<details><summary>Контрольная сумма SHA-256</summary><code id="fwHash">—</code></details>
+</section>
+<section>
+<h2>2. Подготовьте плату</h2>
+<p class="benchWarning">Проверка перезапустит плату в загрузчик. Не продолжайте без резервной копии. При обрыве записи потребуется отдельное восстановление.</p>
+<p id="fwDisconnectHint" role="status">Перед прошивкой завершите сеанс монитора. USB-кабель остаётся подключённым.</p>
+<button type="button" class="secondary" id="fwDisconnect" hidden>Отключить монитор USB</button>
+<label><input type="checkbox" id="fwSafe" disabled> Пропеллер снят. LiPo, мотор, ESC, сервоприводы, приёмник и внешнее питание отключены. Подключён только USB.</label>
+<p id="fwHint"></p>
+<button id="fwStart" disabled aria-describedby="fwHint">Выбрать USB-порт и проверить плату</button>
+<p>После проверки отдельно подтвердите запись на выбранную плату. Пока идёт запись, не закрывайте вкладку и не отключайте кабель.</p>
+<progress id="fwProgress" max="100" hidden aria-label="Передача приложения"></progress>
+<p id="fwState" role="status"></p>
+</section>
+</article>
+<article id="monitor">
+<section class="battery">
+<div class="row"><h2 class="helpTitle">Напряжение батареи <button type="button" id="batteryHelp" aria-label="Как откалибровать напряжение" aria-haspopup="dialog" aria-controls="voltageHelp"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5 2.2c-1.5 1-2 1.5-2 3m0 3h.01"/></svg></button></h2><output id="packEstimate">Нет данных</output></div>
+<strong id="packLabel">Расчётное, не откалибровано</strong>
+<p id="packReason">Нет свежих данных ADC</p>
+</section>
+<section class="monitor-signal">
+<div class="row"><h2>Приёмник</h2><small id="monitorSource"></small><small id="valid" role="status">Нет данных</small><small>Кадры <b id="frames">—</b></small></div>
+<div class="monitor-summary">
+<div class="gauge"><span title="Качество связи">LQ</span><div class="track"><meter aria-label="Качество связи (LQ)" id="qualityBar" min="0" max="100" value="0" hidden></meter></div><b id="quality">—</b></div>
+<div class="gauge"><span title="Разрешение газа">ARM</span><div id="states" aria-hidden="true"><span>Выкл.</span><span>Вкл.</span></div><b id="arm">—</b></div>
+</div>
+<table class="monitor-channels" aria-describedby="monitorNote">
+<thead><tr><th scope="col">Канал</th><th scope="col">Вход CRSF</th><th scope="col">Команда PWM</th></tr></thead>
+<tbody>
+<tr><th scope="row">CH1<span>Элероны</span></th>
+<td><b id="ch1">—</b><div class="track"><meter aria-label="Вход CRSF CH1, мкс" id="ch1Bar" min="1000" max="2000" value="1000" hidden></meter></div></td>
+<td><b id="pwm1">—</b><div class="track"><meter aria-label="Команда PWM CH1, мкс" id="pwm1Bar" min="1000" max="2000" value="1000" hidden></meter></div></td>
+</tr>
+<tr><th scope="row">CH2<span>Высота</span></th>
+<td><b id="ch2">—</b><div class="track"><meter aria-label="Вход CRSF CH2, мкс" id="ch2Bar" min="1000" max="2000" value="1000" hidden></meter></div></td>
+<td><b id="pwm2">—</b><div class="track"><meter aria-label="Команда PWM CH2, мкс" id="pwm2Bar" min="1000" max="2000" value="1000" hidden></meter></div></td>
+</tr>
+<tr><th scope="row">CH3<span>Газ</span></th>
+<td><b id="ch3">—</b><div class="track"><meter aria-label="Вход CRSF CH3, мкс" id="ch3Bar" min="1000" max="2000" value="1000" hidden></meter></div></td>
+<td><b id="pwm3">—</b><div class="track"><meter aria-label="Команда PWM CH3, мкс" id="pwm3Bar" min="1000" max="2000" value="1000" hidden></meter></div></td>
+</tr>
+<tr><th scope="row">CH4<span>Направление</span></th>
+<td><b id="ch4">—</b><div class="track"><meter aria-label="Вход CRSF CH4, мкс" id="ch4Bar" min="1000" max="2000" value="1000" hidden></meter></div></td>
+<td><b id="pwm4">—</b><div class="track"><meter aria-label="Команда PWM CH4, мкс" id="pwm4Bar" min="1000" max="2000" value="1000" hidden></meter></div></td>
+</tr>
+<tr><th scope="row">CH5<span>ARM</span></th>
+<td><b id="ch5">—</b><div class="track"><meter aria-label="Вход CRSF CH5, мкс" id="ch5Bar" min="1000" max="2000" value="1000" hidden></meter></div></td>
+<td>Нет выхода</td>
+</tr>
+</tbody>
+</table>
+<p id="monitorNote">Шкалы 1000–2000 мкс · середина 1500. PWM — расчётная команда платы. Электрический сигнал на выходе не измеряется.</p>
+<p id="monitorHint" hidden></p>
+</section>
+</article>
+<section id="diagnostic" hidden>
+<h2>Локальный отчёт</h2>
+<p id="reportHint">Статусы связи и итоги операций за последние 60 секунд. Без настроек и ключей. Демо содержит синтетические данные. После отключения данные устаревают. Аппаратные измерения не выполняются.</p>
+<button id="saveReport" aria-describedby="reportHint" disabled>Скачать отчёт JSON</button>
+<h2>Временные настройки USB</h2>
+<p>Main передаёт до 20 снимков в секунду, напряжение примерно раз в секунду.</p>
+<p id="diagStatus" aria-live="polite">Ожидание MQDR/1</p>
+<button id="compact" aria-describedby="diagStatus compactHint" disabled>Изменить состав данных USB</button>
+<p id="compactHint">Для изменения нужен свежий статус MQDR/1 и доступный для записи порт. Только до перезапуска платы. Каналы и выходы не меняются.</p>
+<p>Консоль USB · 115200 бод<br>Статус MQDR/1 · примерно раз в секунду</p>
+<h2>Wi-Fi Service</h2>
+<p>Service с Wi-Fi: сеть включается после 30 секунд без USB-хоста. Код доступа уникален для платы; получите его через USB на отключённом от аккумулятора стенде.</p>
+<button id="wifiKey" disabled>Показать данные Wi-Fi платы</button>
+<p id="wifiDetails" role="status">Нужен подключённый Service с Wi-Fi.</p>
+<p>После отключения USB и включения питания от BEC подключитесь к указанной сети и откройте <a href="http://192.168.4.1/" target="_blank" rel="noopener noreferrer">192.168.4.1</a>. Быстрое мигание LED означает, что Wi-Fi готов.</p>
+<p>Ограничения считываются с платы. Для записи нужен Service.</p>
+</section>
+<section id="limits" hidden>
+<h2>Ограничения газа и сервоприводов</h2>
+<p>Значения загружаются с подключённой платы. Измените настройки и сохраните их на плату.</p>
+<fieldset id="editLimits" disabled><legend>Профиль модели</legend>
+<div class="pairs">
+<label>Режим газа · CH3<select id="throttleMode"><option value="clip">clip · отсечение</option><option value="scale">scale · масштабирование</option></select></label>
+<label>Предел газа, % · 0–100<input id="percent" inputmode="numeric" autocomplete="off"></label>
+</div>
+<p><b>clip</b> сохраняет значения до предела и отсекает всё выше него. <b>scale</b> равномерно сжимает весь диапазон до выбранного предела.</p>
+<h3>Крайние положения сервоприводов</h3>
+<p>Целые значения от 1000 до 2000 мкс.</p>
+<div class="pairs servo-grid"><fieldset class="servo"><legend>Элероны · CH1</legend>
+<label>Минимум, мкс<input id="min1" inputmode="numeric" autocomplete="off"></label>
+<label>Максимум, мкс<input id="max1" inputmode="numeric" autocomplete="off"></label></fieldset>
+<fieldset class="servo"><legend>Руль высоты · CH2</legend>
+<label>Минимум, мкс<input id="min2" inputmode="numeric" autocomplete="off"></label>
+<label>Максимум, мкс<input id="max2" inputmode="numeric" autocomplete="off"></label></fieldset>
+<fieldset class="servo"><legend>Руль направления · CH4</legend>
+<label>Минимум, мкс<input id="min3" inputmode="numeric" autocomplete="off"></label>
+<label>Максимум, мкс<input id="max3" inputmode="numeric" autocomplete="off"></label></fieldset>
+</div>
+<p id="limitStatus" role="status"></p>
+</fieldset>
+<p class="benchWarning">Только Service. Снимите пропеллер, отключите аккумулятор, внешние источники, ESC и приводы. Оставьте только USB. Ограничения начнут действовать после запуска Main с сохранённой NVS.</p>
+<p id="limitsHint" role="status">Для записи нужен свежий статус Service.</p>
+<div class="row"><button id="writeLimits" aria-describedby="limitsHint" disabled>Сохранить на плату</button><button id="readLimits" disabled>Считать с платы</button></div>
+<button id="restoreLimits" hidden disabled>Восстановить профиль · Clip 0%, 1000–2000 мкс</button>
+<p id="limitsResult" role="status"></p>
+</section>
+<section id="bench" hidden><div id="benchShared"></div></section>
+<section id="calibration" hidden>
+<h2 class="helpTitle">Калибровка напряжения <button type="button" id="calHelp" aria-label="Как откалибровать напряжение" aria-haspopup="dialog" aria-controls="voltageHelp"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5 2.2c-1.5 1-2 1.5-2 3m0 3h.01"/></svg></button></h2>
+<div class="cal-metrics"><div><small>Расчётное напряжение</small><output id="estimate">Нет данных</output><small id="calLabel">Не откалибровано</small></div><div><small>ADC</small><output id="adc">Нет данных</output></div></div>
+<p class="benchWarning">Используйте фактическое показание мультиметра. Только проверенный стенд без LiPo и приводов, источник через делитель, до 12,6 В. После сохранения телеметрия выключается.</p>
+<p id="demoWarning" hidden>В деморежиме калибровка недоступна.</p>
+<fieldset id="points" class="cal-grid"></fieldset>
+<output id="boardPoints" hidden>—</output><p id="boardState" role="status">Нет данных платы</p><p id="applyHint"></p>
+</section>
+<section id="telemetry" hidden>
+<h2>Телеметрия напряжения · CRSF</h2>
+<p class="benchWarning">Только USB. Отключите LiPo, измерительный источник, ESC и все приводы. Снимите пропеллер.</p>
+<p>Калибровка на плате, мВ · <span id="txPoints">—</span></p>
+<p id="txBoard" role="status">Нет данных платы</p>
+<p id="txState" role="status">Нет свежего статуса</p>
+<p>Переключение только в Service. Передаёт только Main. Новая калибровка выключает передачу.</p>
+<p class="benchWarning">В V8 вместо неизмеренных точек используются расчётные опоры 1300 → 9000 и 1800 → 12600 мВ. RXBt на EdgeTX не показывает точность. Не используйте оценку как проверенный порог защиты аккумулятора.</p>
+<label><input type="checkbox" id="txReady" aria-describedby="txHint" disabled> Проверил режим расчёта, делитель 120/20 кОм и схему GPIO14. Подключён только USB.</label>
+<p id="txHint">Нужен свежий статус платы в режиме Service.</p>
+<button aria-describedby="txHint" id="txToggle" disabled>Изменить передачу</button>
+</section>
+<dialog id="voltageHelp" aria-labelledby="helpHeading">
+<div class="helpTop"><h2 id="helpHeading">Как собрать две точки</h2><button id="closeHelp" type="button" autofocus>Закрыть</button></div>
+<p class="benchWarning">Только проверенная схема 120/20 кОм. Снимите винт, отключите аккумулятор, ESC и приводы. При USB плата питается только от USB. Измерительный источник подключают к входу делителя, не напрямую на GPIO. Не превышайте 12,6 В.</p>
+<ol><li>Откройте «Калибровка напряжения» в Service.</li><li>Для низкой точки дождитесь устойчивого ADC 1100–1600 мВ, для высокой — 1601–1900 мВ. Введите фактическое напряжение мультиметра ползунком или числом.</li><li>Нажмите «Сохранить» у соответствующей точки. ADC считывается с платы автоматически. Каждая точка хранится независимо.</li><li>Для применения новой калибровки используйте Main. Передачу телеметрии включите отдельно, если необходимо.</li></ol>
+<details id="helpDetails"><summary>Значения по умолчанию и ограничения</summary><p>До измерения используются опорные точки 1300 → 9000 и 1800 → 12600 мВ. До калибровки обе точки являются расчётными. Разница ADC не менее 200 мВ, коэффициент и наклон 6,7–7,3. Некорректная или устаревшая точка не сохраняется.</p></details>
+</dialog>
+<footer class="versionFooter"><div><span><span>Конфигуратор 1.0.0</span> · <a href="https://github.com/m-qdr/mqdr-plane" target="_blank" rel="noopener noreferrer">GitHub</a></span><span id="connectedFirmware">Прошивка: нет подключения</span></div></footer>
+</div>
+</main>
+</html>

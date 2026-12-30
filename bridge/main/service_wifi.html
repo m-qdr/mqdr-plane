@@ -1,0 +1,176 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="theme-color" content="#102a35"><title>MQDR Plane · Service Wi-Fi</title>
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#102a35;font:16px/1.45 system-ui,sans-serif}header{background:#102a35;color:white;padding:18px max(16px,calc((100vw - 760px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}header b{font-size:20px}header small{color:#bceee4}main{max-width:760px;margin:0 auto;padding:16px}section{background:white;border:1px solid #d5e0e1;border-radius:12px;padding:18px;margin:12px 0}h1{font-size:25px;margin:5px 0}h2{font-size:20px;margin:0 0 12px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}label{display:block;color:#36505b}input,select,button{font:inherit;border:1px solid #9db1b5;border-radius:8px;min-height:44px;padding:8px;width:100%;margin:4px 0 8px}input[type=checkbox]{width:21px;height:21px;min-height:0;vertical-align:middle;margin:0 6px 0 0}input[type=range]{padding:0;touch-action:none}button{background:#006d70;color:white;font-weight:650;cursor:pointer}button:disabled{background:#e5e9e9;color:#7a8585;cursor:default}button.danger{background:#b13732;touch-action:none;user-select:none}button.danger:disabled{background:#e5e9e9;color:#7a8585}.warn{background:#fff3dc;border-left:4px solid #dc8b24;padding:10px;color:#68430e}.metric{font-size:32px;font-weight:750}.muted{color:#56707a;font-size:14px}.ok{color:#006d70;font-weight:650}.out{min-height:24px;overflow-wrap:anywhere}code{overflow-wrap:anywhere}footer{font-size:13px;color:#56707a;padding:10px}.headerrow{display:flex;justify-content:space-between;align-items:baseline}.divider{height:1px;background:#d5e0e1;margin:14px 0}@media(max-width:420px){main{padding:10px}section{padding:14px}.grid{gap:6px}}
+.bench-note{color:#536a73;font-size:14px}
+.bench-servo{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px;margin:0;padding:6px 0;border-top:1px solid #d5e0e1;font-size:14px}
+.bench-servo input[type=range],#benchShared [data-id=motor]{width:100%;touch-action:none}
+.bench-servo input[type=range]{margin:0;min-width:0;min-height:44px}
+.bench-servo output,#benchShared [data-id=motorValue]{float:right;font-weight:700;color:#075d59}
+.bench-servo output{text-align:right}
+.bench-servo small{font-size:12px;color:#536a73}
+.bench-row{display:flex;gap:6px;margin:6px 0}
+.bench-row button{margin:0;width:auto;min-width:0;flex:1;padding:6px 4px;font-size:14px}
+.bench-row [data-id=saveCenters]{flex:2;background:#006d70;color:white}
+.bench-row [data-id=servoStop]{background:#b13732;color:white}
+.bench-row button:disabled{background:#e5e9e9;color:#586566}
+.bench-warning{background:#fff3de;color:#693904;padding:12px;border-radius:10px}#benchShared hr{border:0;border-top:1px solid #d5e0e1;margin:24px 0}
+.cal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:12px}.cal-point{border:1px solid #d5e0e1;border-radius:12px;padding:12px;min-width:0}.cal-point h3{margin:0;font-size:16px}.cal-anchor{font-size:13px;color:#56707a;margin:5px 0}.cal-yes,.cal-no{font-size:13px;font-weight:650;color:#075d59}.cal-no{color:#874600}.cal-point p:empty{display:none}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}.versionFooter{position:fixed;inset:auto 0 0;z-index:5;background:#f8fbfb;border-top:1px solid #d5e0e1;color:#48616b;font-size:13px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}.versionFooter>div{max-width:728px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:6px 16px;flex-wrap:wrap}.versionFooter span{overflow-wrap:anywhere;min-width:0}@media(max-width:500px){.versionFooter>div{display:grid;grid-template-columns:1fr;gap:2px}.versionFooter{padding-top:7px;padding-bottom:calc(7px + env(safe-area-inset-bottom,0px))}}
+</style></head>
+<body><header><b>MQDR Plane</b><small>Service · Wi-Fi</small></header><main>
+<h1>Сервисная настройка</h1><p id="online" role="status">Ожидание платы…</p>
+<p class="warn"><strong>Только стенд:</strong> снимите пропеллер, закрепите модель. Питание от проверенного BEC, USB не подключайте вместе с аккумулятором. После теста верните Main через USB на отключённом стенде.</p>
+<section><h2>Напряжение</h2><div class="metric" id="voltage">—</div><div class="muted" id="adc">Нет свежих данных ADC</div>
+<p class="muted" id="calstate">Калибровка: —</p><p class="muted">Фактическое измерение мультиметром, до 12,6 В. Запись отключает телеметрию.</p><div id="calibrationShared" class="cal-grid"></div>
+<div class="divider"></div><p id="txstate">Телеметрия: —</p><label><input type="checkbox" id="txok"> Подтверждаю проверку делителя напряжения</label><button id="tx" disabled>Переключить телеметрию в Main</button></section>
+<section><h2>Газ и сервоприводы</h2><p class="muted">Clip отсекает газ выше предела. Scale сжимает весь диапазон. Крайние положения рулей указаны в мкс.</p>
+<fieldset id="limitFields" disabled style="border:0;padding:0;margin:0;min-width:0">
+<div class="grid"><label>Ограничение газа, %<input id="percent" type="number" min="0" max="100" value="100"></label><label>Режим<select id="limitmode"><option value="clip">Clip</option><option value="scale">Scale</option></select></label></div>
+<div class="grid"><label>Элероны · мин<input id="s0" type="number" min="1000" max="1499" value="1000"></label><label>Элероны · макс<input id="s1" type="number" min="1501" max="2000" value="2000"></label><label>Руль высоты · мин<input id="s2" type="number" min="1000" max="1499" value="1000"></label><label>Руль высоты · макс<input id="s3" type="number" min="1501" max="2000" value="2000"></label><label>Руль направления · мин<input id="s4" type="number" min="1000" max="1499" value="1000"></label><label>Руль направления · макс<input id="s5" type="number" min="1501" max="2000" value="2000"></label></div>
+</fieldset>
+<p id="limitsstate" role="status" class="muted">Ожидание профиля…</p>
+<label id="repairLabel" hidden><input type="checkbox" id="repairOk" disabled> Подтверждаю замену повреждённого профиля. Газ 0%, Clip, все рули 1000–2000 мкс.</label>
+<button id="repair" hidden disabled>Восстановить профиль с газом 0%</button>
+<button id="savelimits" disabled>Сохранить на плату</button><button id="reload" disabled>Считать с платы</button><p id="limitResult" role="status"></p></section>
+<section><div id="benchShared"></div></section>
+<section><h2>Статус записи</h2><p id="result" class="out" role="status">Нет активной операции</p></section><footer class="versionFooter"><div><span>Конфигуратор Service Wi-Fi 1.0.0</span><span id="connectedFirmware">Прошивка: нет подключения</span></div></footer></main>
+<script src="/protocol.js"></script><script src="/device_state.js"></script><script src="/limits.js"></script><script src="/bench.js"></script><script src="/calibration.js"></script><script>
+'use strict';
+const $=id=>document.getElementById(id), show=(id,text)=>$(id).textContent=text;
+let trimData='',benchUI=null,calUI=null,calRecord=null,channel=-1;
+let token='',board='',limits='',tx='',fresh=0,adcTime=0,adcVal=0,applied=0,arm=false,operation=false,baseline=null,dirty=false,conflict=false,pollId=0,readPending=0,writingLimits=null;
+const keys=['txok','repairOk'];
+const defaults='C100100020001000200010002000', recovery='C000100020001000200010002000';
+const edges=Array.from({length:6},(_,i)=>$('s'+i));
+const draft=()=>MQDRLimits.parse($('limitmode').value,$('percent').value,edges.map(e=>e.value));
+const connected=()=>!!token&&Date.now()-fresh<1500&&board!=='BAD';
+const stored=()=>limits==='NONE'?defaults:limits;
+function setProfile(){
+ const profile=MQDRLimits.decode(limits==='BAD'?recovery:stored());
+ $('limitmode').value=profile.mode;
+ $('percent').value=profile.percent;
+ profile.servos.flat().forEach((value,i)=>edges[i].value=value);
+ baseline=limits;dirty=conflict=false;$('repairOk').checked=false;
+}
+function observeLimits(id){
+ if(readPending){
+  if(id<readPending)return;
+  readPending=0;setProfile();
+  show('limitResult',limits==='BAD'?'Ошибка чтения профиля.':'Настройки считаны с платы.');
+ }else if(baseline!==limits&&!conflict){
+  if(writingLimits===limits)return; // Commit the form only after save verifies the token.
+  show('limitResult','');
+  if(dirty||writingLimits)conflict=true;
+  else setProfile();
+ }
+}
+function renderLimits(busy){
+ const bad=limits==='BAD',locked=!connected()||!!busy||!!readPending;
+ const profile=draft();
+ $('limitFields').disabled=locked||bad||conflict;
+ $('savelimits').disabled=locked||bad||conflict||!profile;
+ $('savelimits').hidden=bad;
+ $('reload').disabled=locked;
+ $('repairLabel').hidden=$('repair').hidden=!bad||conflict;
+ $('repairOk').disabled=locked||!bad||conflict;
+ $('repair').disabled=$('repairOk').disabled||!$('repairOk').checked;
+ const state=!connected()?'Нет свежего профиля платы.':readPending?'Считываю настройки…':
+  conflict?'Конфликт. Профиль на плате изменился. Черновик сохранён в форме. Для замены черновика нажмите «Считать с платы».':
+  bad?'Ошибка NVS. Стенд заблокирован до восстановления профиля.':
+  !profile?'Введите целые значения. Газ 0–100%, минимум 1000–1499, максимум 1501–2000 мкс.':
+  dirty?'Изменения не сохранены. Стенд использует профиль платы.':
+  limits==='NONE'?'На плате действуют значения по умолчанию.':'Значения совпадают с профилем платы.';
+ if($('limitsstate').textContent!==state)show('limitsstate',state);
+}
+for(const field of [$('limitmode'),$('percent'),...edges])field.oninput=()=>{
+ const profile=draft();
+ dirty=!profile||MQDRLimits.encode(profile)!==stored();
+ show('limitResult','');buttons();
+};
+const crc=MQDRProtocol.crcHex;
+function clearings(){for(const k of keys)$(k).checked=false}
+function benchState(){
+ const profile=limits&&limits!=='BAD'?MQDRLimits.decode(stored()):null;
+ return {ready:connected()&&!!profile&&!operation&&!readPending&&!conflict,token,edges:profile?.servos.flat(),
+ busy:operation||!!readPending,trim:trimData||null,motor:true,fullRange:true,profile,active:arm,channel,applied};
+}
+function buttons(){
+ const busy=operation||arm||applied||benchUI?.busy;
+ renderLimits(busy);
+ $('tx').disabled=!connected()||limits==='BAD'||busy||readPending||!$('txok').checked;
+ benchUI?.update();calUI?.update();
+}
+async function request(body){
+ const r=await fetch('/api/command',{method:'POST',headers:{'X-MQDR-Service':'1','Content-Type':'text/plain'},body:body+' '+crc(body),cache:'no-store',signal:AbortSignal.timeout(600)});
+ if(!r.ok)throw Error('Запрос отклонён');
+}
+async function poll(){
+ const id=++pollId;
+ try{
+  const r=await fetch('/api/status',{cache:'no-store',signal:AbortSignal.timeout(900)});
+  if(!r.ok)throw Error();
+  const status=MQDRProtocol.snapshot(await r.text());
+  if(!status)throw Error();
+  const prior=token;
+  ({token,board,tx,limits,arm,channel,applied,calRecord,trimData}=status);
+  fresh=Date.now();
+  show('connectedFirmware','Прошивка: '+(status.firmware||'неизвестна'));
+  if(prior&&prior!==token){clearings();adcTime=0;}
+  observeLimits(id);
+  if(status.mv===null)adcTime=0;
+  else if(status.mv!==undefined){adcVal=status.mv;adcTime=Date.now();}
+  let pack=null;
+  if(MQDRDeviceState.isFresh(Date.now(),adcTime,1400)){
+   if(calRecord)pack=calEstimate(calRecord,adcVal);
+   else if(board==='NONE')pack=adcVal*7;
+   else if(board!=='BAD'){const [a,p,b,q]=board.split(',').map(Number);if(adcVal>=a&&adcVal<=b)pack=p+(adcVal-a)*(q-p)/(b-a);}
+  }
+  const {within,calibrated}=MQDRDeviceState.voltageStatus(calRecord,adcVal);
+  const outside=calRecord&&!within;
+  const estimated=calRecord?!calibrated:board==='NONE';
+  show('voltage',MQDRDeviceState.formatVoltage(pack,{estimated}));
+  show('adc',MQDRDeviceState.isFresh(Date.now(),adcTime,1400)?'ADC '+adcVal+' мВ'+(outside?' · вне опорных точек':''):'Нет свежих данных ADC');
+  show('calstate','Калибровка: '+(calRecord?['0/2 · расчётные опоры','1/2 · измерена низкая точка','1/2 · измерена высокая точка','2/2 · обе точки измерены'][calRecord.mask]:board==='NONE'?'нет точек':board==='BAD'?'ошибка NVS':board));
+  show('txstate','Телеметрия в Main: '+(tx==='ON'?'включена':'выключена'));
+  show('online','Подключено к Service');
+ }catch{if(Date.now()-fresh>=1500){token='';arm=false;applied=0;if(readPending){readPending=0;show('limitResult','Чтение прервано. Проверьте связь и повторите.');}
+  show('connectedFirmware','Прошивка: нет подключения');
+  show('adc','Нет свежих данных ADC');show('calstate','Калибровка: —');trimData='';calRecord=null;adcTime=0;calUI?.clear();benchUI?.clear();clearings();show('online','Нет связи с платой');show('voltage','—');}}
+ buttons();setTimeout(poll,180);
+}
+async function save(kind,value,verify){
+ if(!connected()||readPending||operation||arm||applied||(benchUI?.busy&&kind!=='T1 SET'))return;
+ const target=kind==='L1 SET'?'limitResult':'result';
+ if(kind==='L1 SET')writingLimits=value;
+ const old=token;operation=true;clearings();buttons();show(target,'Отправка…');
+ try{await request(kind+' '+old+' '+value);const start=Date.now();
+  while(Date.now()-start<3000&&token===old)await new Promise(r=>setTimeout(r,100));
+  if(!token||token===old||!verify())throw Error('Запись не подтверждена; прочитайте профиль');
+  if(writingLimits)setProfile();
+  show(target,'Подтверждено · данные прочитаны с платы');
+ }catch(e){show(target,e.message||'Запись не подтверждена');}
+ writingLimits=null;operation=false;buttons();
+}
+calUI=createCalibrationController($('calibrationShared'),{
+ state:()=>({record:calRecord,ready:!!calRecord&&!!token&&Date.now()-fresh<1500&&board!=='BAD',sample:Date.now()-adcTime<=1000?adcVal:null,busy:operation||!!readPending||arm||!!applied||benchUI?.busy}),
+ save:async (i,mv,pack,expected)=>{await save('V8 SET',`${i} ${mv} ${pack}`,()=>calRecord?.mask===expected.mask&&calRecord.values.join(',')===expected.values.join(',')&&tx==='OFF');if(calRecord?.mask!==expected.mask||calRecord.values.join(',')!==expected.values.join(','))throw Error('Запись не подтверждена')}
+});
+$('savelimits').onclick=()=>{
+ buttons();if($('savelimits').disabled)return;
+ const code=MQDRLimits.encode(draft());
+ save('L1 SET',code,()=>limits===code);
+};
+$('repair').onclick=()=>{
+ buttons();if($('repair').disabled)return;
+ save('L1 SET',recovery,()=>limits===recovery);
+};
+$('tx').onclick=()=>{let want=tx==='ON'?'0':'1';save('V7/1 TX',want,()=>tx===(want==='1'?'ON':'OFF'))};
+$('reload').onclick=()=>{if(!$('reload').disabled){readPending=pollId+1;show('limitResult','');buttons()}};
+for(const k of keys)$(k).onchange=buttons;
+benchUI=createBenchController($('benchShared'),{
+ state:benchState,change:()=>buttons(),
+ command:(kind,ch,us,id)=>request('B1 '+kind+' '+id+(kind==='STOP'?'':' '+ch+(kind==='HOLD'?' '+us:''))),
+ save:async (record,id)=>{if(token!==id)throw Error('Сеанс изменился');await save('T1 SET',record,()=>trimData===record)}
+});
+poll();
+</script></body></html>

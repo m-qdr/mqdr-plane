@@ -1,0 +1,71 @@
+name: Firmware CI
+on:
+  pull_request:
+  push:
+    branches: ['**']
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - name: Verify Node.js runtime
+        run: |
+          node --version
+          node -e "if (process.versions.node.split('.')[0] !== '26') process.exit(1)"
+      - name: Node.js regression tests
+        run: node --test tests/bench_regressions.mjs tests/limits_regressions.mjs tests/device_state_regressions.mjs tests/protocol_regressions.mjs tests/device_model.mjs tests/firmware_catalog.mjs
+      - name: Prepare pinned EdgeTX parser
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install PyYAML==6.0.2
+          mkdir -p .cache/etx
+          cd .cache/etx
+          curl --fail --location --retry 3 https://codeload.github.com/EdgeTX/edgetx/tar.gz/refs/tags/v2.12.6 -o src.tgz
+          echo '99b3908b9f14ae96bf2f08c3311b1e5e8c88f1cc0b79d5e46543e9945d73ec27  src.tgz' | sha256sum -c -
+          tar xzf src.tgz edgetx-2.12.6/radio/src/storage/yaml
+      - name: Offline tests
+        run: |
+          source .venv/bin/activate
+          sh ci/test.sh
+  build:
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        chip: [esp32c6, esp32c5, esp32c3, esp32s3, esp32, esp32s2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare toolchain and build
+        env:
+          CHIP: ${{ matrix.chip }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y flex bison gperf ninja-build ccache libffi-dev libssl-dev libusb-1.0-0 dfu-util
+          bash ci/idf.sh "$CHIP"
+      - name: Verify and package
+        env:
+          FIRMWARE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          if [[ "$FIRMWARE_TAG" == firmware-v* ]]; then export RELEASE_TAG="${FIRMWARE_TAG#firmware-}"; fi
+          python3 -B ci/package.py "${{ matrix.chip }}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: firmware-${{ matrix.chip }}
+          path: build-release/MQDR_Plane-*.zip*
+          if-no-files-found: error
+          retention-days: 14

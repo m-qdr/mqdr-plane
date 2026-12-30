@@ -1,0 +1,11 @@
+{
+  "scope": "Historical ChiplessLRS proposal only. Ignored by bridge. See bridge/main/receiver.h.",
+  "board": "Super Mini ESP32-C6",
+  "status": "unverified",
+  "outputs_enabled": false,
+  "servo_gpio": [18, 19, 20],
+  "esc_gpio": 3,
+  "tx_channels": null,
+  "pwm_hz": null,
+  "failsafe_us": null
+}

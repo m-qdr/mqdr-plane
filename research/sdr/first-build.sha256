@@ -1,0 +1,3 @@
+bcc3dc55f41683354ee950e962ed8bb47be0465da9244824bd33b3041af9c210  build-sdr/bootloader/bootloader.bin
+7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820  build-sdr/partition_table/partition-table.bin
+7cefaf95e1b4176843e52831541a067bc9c588b489248714558c67e4048fe09d  build-sdr/esp_sdr.bin

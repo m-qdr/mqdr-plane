@@ -1,0 +1,89 @@
+{
+  "bursts": [
+    {
+      "index": 0,
+      "start_us": 439822,
+      "interval_us": null,
+      "trigger_us": 1034,
+      "heap": 133684,
+      "minimum": 130304,
+      "crc32": "df3b993c",
+      "power": 3964.6796703296704
+    },
+    {
+      "index": 1,
+      "start_us": 480706,
+      "interval_us": 40884,
+      "trigger_us": 1027,
+      "heap": 133684,
+      "minimum": 130304,
+      "crc32": "79fc3567",
+      "power": 3578.0834554334556
+    },
+    {
+      "index": 2,
+      "start_us": 521572,
+      "interval_us": 40866,
+      "trigger_us": 1027,
+      "heap": 133684,
+      "minimum": 130304,
+      "crc32": "8ebaec06",
+      "power": 4434.484126984127
+    },
+    {
+      "index": 3,
+      "start_us": 562358,
+      "interval_us": 40786,
+      "trigger_us": 1027,
+      "heap": 133684,
+      "minimum": 130304,
+      "crc32": "3d4d23f7",
+      "power": 2450.5984126984126
+    },
+    {
+      "index": 4,
+      "start_us": 603702,
+      "interval_us": 41344,
+      "trigger_us": 1027,
+      "heap": 133684,
+      "minimum": 130304,
+      "crc32": "809969c8",
+      "power": 2838.2338217338215
+    },
+    {
+      "index": 5,
+      "start_us": 644833,
+      "interval_us": 41131,
+      "trigger_us": 1028,
+      "heap": 133684,
+      "minimum": 130304,
+      "crc32": "184e2d74",
+      "power": 2240.961111111111
+    },
+    {
+      "index": 6,
+      "start_us": 685896,
+      "interval_us": 41063,
+      "trigger_us": 1027,
+      "heap": 133684,
+      "minimum": 130304,
+      "crc32": "4d9fc422",
+      "power": 3271.379120879121
+    },
+    {
+      "index": 7,
+      "start_us": 727028,
+      "interval_us": 41132,
+      "trigger_us": 1027,
+      "heap": 133684,
+      "minimum": 130304,
+      "crc32": "0851ccdf",
+      "power": 2206.8836385836385
+    }
+  ],
+  "bench": {
+    "scratch": 7792,
+    "synthetic_us": 269726,
+    "candidates": 0
+  }
+}

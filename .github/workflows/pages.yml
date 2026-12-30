@@ -1,0 +1,58 @@
+name: Publish configurator to Pages
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'configurator/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  package:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: configurator
+      - name: Stage public files only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -L configurator
+          mkdir "$RUNNER_TEMP/site"
+          for dir in vendor; do
+            test ! -L "configurator/$dir"
+            mkdir "$RUNNER_TEMP/site/$dir"
+          done
+          for file in index.html style.css bench.js calibration.js limits.js protocol.js device_state.js diagnostics_report.js app.js update.js firmware_catalog.js app.webmanifest sw.js 192.png 512.png vendor/esptool-0.8.0.js vendor/esptool-LICENSE.txt; do
+            test -f "configurator/$file"
+            test ! -L "configurator/$file"
+            install -m 0644 "configurator/$file" "$RUNNER_TEMP/site/$file"
+          done
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/site
+          include-hidden-files: false
+
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,0 +1,13 @@
+/build*/
+/.cache/
+/.sdk/
+/.tools/
+/sdkconfig*
+/managed_components/
+.DS_Store
+._*
+
+/backups/
+/private/
+
+/configurator/local-firmware/

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "images": [
+    {
+      "version": "1.0.0",
+      "kind": "main",
+      "size": 222960,
+      "sha256": "e140077e754035160a73b167572134fc3cf34b82d8ace5203754acbe35e8dd67"
+    },
+    {
+      "version": "1.0.0",
+      "kind": "service",
+      "size": 939856,
+      "sha256": "64387a0d3125db85a5fcd2da98858578dbad5b86d7cb131288730236d692d4c6"
+    }
+  ]
+}

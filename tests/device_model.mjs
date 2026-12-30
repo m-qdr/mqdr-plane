@@ -1,0 +1,108 @@
+// node tests/device_model.mjs — synthetic L1 only, no hardware verification.
+import {test, after} from 'node:test'
+import assert from 'node:assert/strict'
+import {buildHost, device, limits} from './device_fixture.mjs'
+
+const binary = buildHost(after)
+const first = {mode:'scale', percent:60, servos:[[1100,1900],[1200,1800],[1300,1700]]}
+const second = {...first, mode:'clip', percent:0}
+const record = 'S060110019001200180013001700'
+
+test('virtual profile travels USB → Wi-Fi → Main → Service', async t => {
+  const d = device(t, binary)
+  const {usb,wifi} = d
+  assert.deepEqual(await usb.read(), {role:'R',id:'00000000',data:'NONE',at:0,fresh:true})
+  await assert.rejects(usb.save(first), /READ_ONLY/)
+  await d.restart('Service')
+  assert.equal((await usb.read()).data, 'NONE')
+  await usb.save(first)
+  assert.equal(usb.status(), null)
+  assert.equal((await usb.read()).data, record)
+  await d.advance(30000)
+  await assert.rejects(wifi.read(), /OFFLINE/)
+  await d.plug(false)
+  await assert.rejects(usb.read(), /OFFLINE/)
+  await d.advance(29999)
+  await assert.rejects(wifi.read(), /OFFLINE/)
+  await d.advance(1)
+  const remote = await wifi.read()
+  assert.equal(remote.role, 'S')
+  assert.equal(remote.data, record)
+  assert.deepEqual(structuredClone(limits.decode(remote.data)), first)
+  await wifi.save(second)
+  await d.restart('Main')
+  assert.equal(wifi.status(), null)
+  await d.advance(30000)
+  await assert.rejects(wifi.read(), /OFFLINE/)
+  await d.plug(true)
+  const main = await usb.read()
+  assert.equal(main.role, 'R')
+  assert.equal(main.data, limits.encode(second))
+  await d.restart('Service')
+  assert.equal(usb.status(), null)
+  assert.equal((await usb.read()).data, main.data)
+})
+
+test('failed NVS commit preserves the last profile across restart and retry', async t => {
+  const d = device(t, binary)
+  const {usb} = d
+  await d.restart('Service')
+  await usb.read()
+  await usb.save(first)
+  const prior = await usb.read()
+  await d.failNextCommit()
+  await assert.rejects(usb.save(second), /COMMIT_FAILED/)
+  const current = await usb.read()
+  assert.notEqual(current.id, prior.id)
+  assert.equal(current.data, record)
+  await d.restart('Service')
+  assert.equal((await usb.read()).data, record)
+  await usb.save(second)
+  assert.equal((await usb.read()).data, limits.encode(second))
+})
+
+test('virtual age, link loss and USB takeover require new status', async t => {
+  const d = device(t, binary)
+  const {usb,wifi} = d
+  await d.restart('Service')
+  await usb.read()
+  await assert.rejects(d.advance(-1), RangeError)
+  await d.advance(2499)
+  assert.ok(usb.status().fresh)
+  await d.advance(1)
+  assert.equal(usb.status().fresh, false)
+  await assert.rejects(usb.save(first), /STALE/)
+  await d.plug(false)
+  await d.advance(30000)
+  await wifi.read()
+  await d.advance(1499)
+  assert.ok(wifi.status().fresh)
+  await d.advance(1)
+  await assert.rejects(wifi.save(first), /STALE/)
+  await wifi.read()
+  wifi.link(false)
+  await assert.rejects(wifi.read(), /OFFLINE/)
+  wifi.link(true)
+  await assert.rejects(wifi.save(first), /STALE/)
+  await wifi.read()
+  await wifi.save(first)
+  assert.equal((await wifi.read()).data, record)
+  await d.plug(true)
+  assert.equal(wifi.status(), null)
+  await assert.rejects(wifi.read(), /OFFLINE/)
+  assert.equal((await usb.read()).data, record)
+})
+
+test('old session and damaged CRC cannot change the stored record', async t => {
+  const d = device(t, binary)
+  const {usb} = d
+  await d.restart('Service')
+  await usb.read()
+  const old = usb.prepare(first)
+  await d.restart('Service')
+  await usb.read()
+  await assert.rejects(usb.submit(old), /INVALID/)
+  await usb.read()
+  await assert.rejects(usb.submit(usb.prepare(first).replace('S060','S061')), /INVALID/)
+  assert.equal((await usb.read()).data, 'NONE')
+})

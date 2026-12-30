@@ -1,0 +1,2 @@
+# Service only: keep the original 1 MiB app partition; do not alter Main or NVS.
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y

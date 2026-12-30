@@ -1,0 +1,24 @@
+{
+  "board": "ESP32-C6 Super Mini",
+  "target": "esp32c6",
+  "receiver": "BETAFPV ELRS Lite 2,4 ГГц",
+  "hardware_verified": false,
+  "profile": "bridge/profiles.json",
+  "builds": {
+    "base": "Базовая",
+    "unified": "Main",
+    "service": "Service",
+    "telemetry": "Телеметрия"
+  },
+  "signals": {
+    "RX_PIN": {"role": "Вход CRSF UART1", "modes": {"base": "RX", "unified": "RX", "telemetry": "RX"}},
+    "S1": {"role": "Элероны", "channel": 1, "group": "outputs"},
+    "S2": {"role": "Руль высоты", "channel": 2, "group": "outputs"},
+    "S3": {"role": "Руль направления", "channel": 4, "group": "outputs"},
+    "ESC": {"role": "Газ", "channel": 3, "group": "outputs"},
+    "ADC_C6": {"role": "Измерение напряжения", "source": "adc_c6.c", "modes": {"unified": "ADC", "service": "ADC", "telemetry": "ADC"}},
+    "TX_C6": {"role": "Обратный CRSF UART1", "source": "adc_c6.c", "modes": {"unified": "По флагу профиля", "telemetry": "При валидной калибровке"}},
+    "SERVICE_LED_GPIO": {"role": "Индикация Wi-Fi и HTTP", "source": "profile.c", "modes": {"service": "LED"}}
+  },
+  "outputs": {"base": "PWM", "unified": "PWM", "service": "Стенд", "telemetry": "PWM"}
+}

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1390" viewBox="0 0 1200 1390">
+  <defs>
+    <style><![CDATA[
+      text{font-family:Arial,Helvetica,sans-serif;fill:#172b30} .title{font-size:36px;font-weight:700}.sub{font-size:17px;fill:#53676e}.heading{font-size:22px;font-weight:700;letter-spacing:.5px}.label{font-size:18px;font-weight:700}.small{font-size:15px}.tiny{font-size:13px}.box{fill:#fff;stroke:#9db1b5;stroke-width:1.6;rx:12}.pbox{fill:#fff4e6;stroke:#ca7b2c;stroke-width:1.7;rx:12}.sbox{fill:#edf5ff;stroke:#4779a8;stroke-width:1.7;rx:12}.wire{stroke:#2b689d;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}.power{stroke:#ce731e;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}.ground{stroke:#42545b;stroke-width:3;fill:none;stroke-linecap:round}.muted{fill:#53676e}.warn{fill:#795020}.panel{fill:#f4f7f7;stroke:#dbe5e5;stroke-width:1.2;rx:16}
+    ]]></style>
+    <marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2b689d"/></marker>
+    <marker id="orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ce731e"/></marker>
+  </defs>
+  <rect width="1200" height="1390" fill="#fff"/>
+  <text x="45" y="60" class="title">MQDR_Plane • CRSF → 4 PWM</text>
+  <text x="45" y="93" class="sub">ESP32-C6 Super Mini + BETAFPV ELRS Lite + 3× SG90 + ESC + опция контроля 3S</text>
+  <rect x="45" y="112" width="1110" height="39" rx="8" fill="#fff1dc"/><text x="62" y="137" class="small warn">СТЕНДОВАЯ СХЕМА • физические уровни и импульсы ещё требуется проверить; двигатель отключён</text>
+  <rect x="45" y="173" width="1110" height="360" class="panel"/>
+  <text x="68" y="205" class="heading">01 / ПИТАНИЕ — предпочтительно две линии</text>
+  <rect x="68" y="229" width="200" height="88" class="box"/><text x="84" y="257" class="label">LiPo 3S</text><text x="84" y="282" class="small">11,1 В • макс. 12,6 В</text><text x="84" y="302" class="tiny muted">ESC/BEC рассчитаны на 3S</text>
+  <rect x="350" y="221" width="235" height="91" class="pbox"/><text x="368" y="250" class="label">BEC A • 5 В</text><text x="368" y="274" class="small">5 А, пик ≥6 А*</text><text x="368" y="295" class="tiny muted">Выделенная линия SG90</text>
+  <rect x="350" y="337" width="235" height="91" class="pbox"/><text x="368" y="365" class="label">Источник B • 5 В</text><text x="368" y="390" class="small">Стабильное питание</text><text x="368" y="411" class="tiny muted">Отдельный или ESC BEC</text>
+  <rect x="690" y="221" width="215" height="91" class="box"/><text x="708" y="250" class="label">Три SG90</text><text x="708" y="274" class="small">Питание параллельно</text><text x="708" y="295" class="tiny muted">GND к общей точке</text>
+  <rect x="690" y="337" width="215" height="91" class="box"/><text x="708" y="365" class="label">C6 + ELRS Lite</text><text x="708" y="390" class="small">5V отдельными ветвями</text><text x="708" y="411" class="tiny muted">На стенде C6 — только USB</text>
+  <rect x="930" y="221" width="200" height="91" class="box"/><text x="948" y="250" class="label">ESC (силовой вход)</text><text x="948" y="274" class="small">От аккумулятора</text><text x="948" y="295" class="tiny muted">Мотор пока отключён</text>
+  <path d="M268 255 H310 V266 H350" class="power" marker-end="url(#orange)"/>
+  <path d="M268 285 H310 V382 H350" class="power" marker-end="url(#orange)"/>
+  <path d="M585 266 H690" class="power" marker-end="url(#orange)"/>
+  <path d="M585 382 H690" class="power" marker-end="url(#orange)"/>
+  <path d="M168 229 V213 H1030 V221" class="power" marker-end="url(#orange)" opacity=".8"/>
+  <path d="M168 317 V451 H1030 V312" class="ground" opacity=".72"/><path d="M560 312 V325 H615 V451 M466 428 V451 M880 312 V325 H918 V451 M797 428 V451" class="ground" opacity=".72"/>
+  <circle cx="466" cy="451" r="4" fill="#42545b"/><circle cx="615" cy="451" r="4" fill="#42545b"/><circle cx="797" cy="451" r="4" fill="#42545b"/><circle cx="918" cy="451" r="4" fill="#42545b"/>
+  <text x="68" y="479" class="label">Общая GND</text><text x="234" y="479" class="small">Плюсы разных BEC НЕ соединять. Один BEC допустим при достаточном токе, отдельные ветви.</text>
+  <text x="68" y="507" class="tiny muted">* Расчётный запас для трёх SG90; уточнить реальный ток и напряжение. Плюс BEC ESC изолировать, если линия B питается отдельно.</text>
+  <rect x="45" y="550" width="1110" height="357" class="panel"/>
+  <text x="68" y="584" class="heading">02 / СИГНАЛЫ — номера GPIO, не D-пины</text>
+  <rect x="68" y="614" width="238" height="136" class="sbox"/><text x="86" y="646" class="label">BETAFPV ELRS Lite</text><text x="86" y="674" class="small">TX → вход CRSF (3,3 В*)</text><text x="86" y="697" class="small">RX: опция, см. раздел 03</text><text x="86" y="722" class="tiny muted">Bind phrase на приёмнике</text>
+  <rect x="397" y="610" width="310" height="246" class="sbox"/><text x="415" y="639" class="label">ESP32-C6 Super Mini</text><text x="415" y="672" class="small">GPIO2 — UART1 RX</text><text x="415" y="700" class="small">GPIO18 — CH1 (Servo 1)</text><text x="415" y="740" class="small">GPIO19 — CH2 (Servo 2)</text><text x="415" y="780" class="small">GPIO20 — CH4 (Servo 3)</text><text x="415" y="820" class="small">GPIO3 — CH3 (ESC)</text><text x="415" y="841" class="tiny muted">CH5 ARM — только логика</text>
+  <path d="M306 668 H397" class="wire" marker-end="url(#blue)"/>
+  <rect x="810" y="678" width="320" height="34" class="box"/><text x="827" y="701" class="label">SG90 №1 • элероны</text>
+  <rect x="810" y="718" width="320" height="34" class="box"/><text x="827" y="741" class="label">SG90 №2 • руль высоты</text>
+  <rect x="810" y="758" width="320" height="34" class="box"/><text x="827" y="781" class="label">SG90 №3 • руль направления</text>
+  <rect x="810" y="798" width="320" height="34" class="box"/><text x="827" y="821" class="label">ESC • газ</text>
+  <path d="M707 695 H810 M707 735 H810 M707 775 H810 M707 815 H810" class="wire" marker-end="url(#blue)"/>
+  <text x="68" y="877" class="tiny muted">* Сначала убедиться в совместимости уровней UART и входов приводов. Частота PWM 50 Гц. Общая сигнальная земля обязательна.</text>
+  <rect x="45" y="926" width="1110" height="380" class="panel"/>
+  <text x="68" y="958" class="heading">03 / ОПЦИЯ ТЕЛЕМЕТРИИ 3S — только контролируемый стенд C6</text>
+  <text x="68" y="983" class="small warn">Базовые ZIP: RX и ADC не подключать. Service: без обратного UART. Обратный UART — после калибровки.</text>
+  <rect x="68" y="1002" width="273" height="69" class="sbox"/>
+  <text x="84" y="1028" class="label">BETAFPV ELRS Lite RX</text>
+  <text x="84" y="1052" class="small">Вход обратного CRSF, 3,3 В*</text>
+  <rect x="490" y="1002" width="280" height="69" class="sbox"/>
+  <text x="508" y="1028" class="label">C6 GPIO14 · UART1 TX</text>
+  <text x="508" y="1052" class="small">Только образ telemetry</text>
+  <path d="M490 1036 H341" class="wire" stroke-dasharray="7 6" marker-end="url(#blue)"/>
+  <rect x="790" y="1002" width="340" height="69" class="box"/>
+  <text x="806" y="1028" class="label">Общая GND приёмника и C6</text>
+  <text x="806" y="1052" class="small">* Уровни сверить до подключения</text>
+  <text x="68" y="1105" class="label">Измерительный вход: отдельный лабораторный источник с ограничением тока</text>
+  <rect x="68" y="1124" width="240" height="55" class="pbox"/>
+  <text x="82" y="1146" class="small">Защита и отключаемый ключ</text><text x="82" y="1166" class="tiny warn">Не подключать напрямую к LiPo</text>
+  <path d="M308 1151 H335" class="power"/>
+  <rect x="335" y="1138" width="125" height="25" rx="3" fill="#fff" stroke="#ca7b2c" stroke-width="2"/>
+  <text x="340" y="1131" class="small">R1 120 кОм · 1%</text>
+  <path d="M460 1151 H680" class="wire"/>
+  <circle cx="510" cy="1151" r="5" fill="#2b689d"/><circle cx="585" cy="1151" r="5" fill="#2b689d"/>
+  <path d="M510 1151 V1169 M510 1203 V1230 M585 1151 V1181 M585 1192 V1230" class="ground"/>
+  <rect x="500" y="1169" width="20" height="34" rx="2" fill="#fff" stroke="#42545b" stroke-width="2"/>
+  <path d="M574 1181 H596 M574 1192 H596" class="ground"/>
+  <text x="408" y="1193" class="tiny">R2 20 кОм 1%</text>
+  <text x="600" y="1193" class="tiny">C1 100 нФ</text>
+  <path d="M315 1230 H680 M510 1230 V1240 M490 1240 H530 M496 1246 H524 M503 1252 H517" class="ground"/>
+  <circle cx="510" cy="1230" r="4" fill="#42545b"/><circle cx="585" cy="1230" r="4" fill="#42545b"/>
+  <text x="68" y="1234" class="small">Общая GND источника и C6</text>
+  <rect x="680" y="1124" width="270" height="65" class="sbox"/>
+  <text x="696" y="1148" class="label">C6 GPIO1 · ADC1_CH1</text>
+  <text x="696" y="1172" class="small">Расчётное Uadc = Uвх / 7,0</text>
+  <path d="M680 1230 H816 V1189" class="ground"/>
+  <text x="68" y="1282" class="tiny warn">Аппаратная защита при обрыве, выбросах и отключении C6 не проверена. Сборка telemetry требует реальных измерений; см. TELEMETRY.md.</text>
+  <rect x="45" y="1324" width="1110" height="47" rx="10" fill="#eef5f3"/><text x="62" y="1353" class="small">Без связи (по регистрам): три SG90 — 1500 мкс; ESC — 1000 мкс, ARM=0. Фактический сигнал ещё не измерен.</text>
+</svg>

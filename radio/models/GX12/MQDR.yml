@@ -1,0 +1,44 @@
+semver: 2.12.6
+header:
+  name: "MQDR_Plane"
+disableThrottleWarning: 0
+mixData:
+  - destCh: 0
+    srcRaw: Ail
+    weight: 100
+    carryTrim: 0
+    mltpx: ADD
+  - destCh: 1
+    srcRaw: Ele
+    weight: 100
+    carryTrim: 0
+    mltpx: ADD
+  - destCh: 2
+    srcRaw: Thr
+    weight: 100
+    carryTrim: 1
+    mltpx: ADD
+  - destCh: 3
+    srcRaw: Rud
+    weight: 100
+    carryTrim: 0
+    mltpx: ADD
+  - destCh: 4
+    srcRaw: MAX
+    weight: -100
+    carryTrim: 1
+    mltpx: ADD
+  - destCh: 4
+    srcRaw: MAX
+    weight: 100
+    carryTrim: 1
+    mltpx: REPL
+    swtch: SA2
+switchWarning:
+  SA:
+    pos: up
+moduleData:
+  0:
+    type: TYPE_NONE
+  1:
+    type: TYPE_NONE
