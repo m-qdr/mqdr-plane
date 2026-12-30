@@ -1,6 +1,6 @@
 # Разработка MQDR Plane
 
-[Статус проекта](../README.md) · [Интерфейс и состояния](OWNER.md) · [Журнал проверок](VALIDATION.md)
+[О проекте](../README.md) · [Интерфейс и состояния](OWNER.md) · [Журнал проверок](VALIDATION.md)
 
 ## Карта исходников
 
@@ -10,7 +10,7 @@
 | Основная сборка ESP32-C6 | [bridge/main/app.c](../bridge/main/app.c) — вход в приложение. [bridge/build.sh](../bridge/build.sh) выбирает профиль из [profiles.json](../bridge/profiles.json) и режим сборки. Main обозначен как `unified`, Service как `service`. |
 | Приём и диагностика | [receiver.c](../bridge/main/receiver.c) обрабатывает CRSF, [monitor.h](../bridge/main/monitor.h) формирует снимки, [usb_adc.h](../bridge/main/usb_adc.h) описывает обмен по USB для измерений. |
 | Настройки и напряжение | [profile.c](../bridge/main/profile.c), [output_limits.h](../bridge/main/output_limits.h), [battery.c](../bridge/main/battery.c) и [adc_c6.c](../bridge/main/adc_c6.c). |
-| USB-конфигуратор | [index.html](../configurator/index.html) и [app.js](../configurator/app.js) — страницы и Web Serial. [update.js](../configurator/update.js) — каталог версий и мастер, [firmware](../configurator/firmware/) — локальные образы, [sw.js](../configurator/sw.js) — кеш приложения. |
+| USB-конфигуратор | [index.html](../configurator/index.html) и [app.js](../configurator/app.js) — страницы и Web Serial. [firmware_catalog.js](../configurator/firmware_catalog.js) — каталог версий, [update.js](../configurator/update.js) — мастер, [firmware](../configurator/firmware/) — локальные образы, [sw.js](../configurator/sw.js) — кеш приложения. |
 | Встроенный веб-интерфейс Service | [service_gate.h](../bridge/main/service_gate.h) — доступность Wi-Fi, [service_wifi.c](../bridge/main/service_wifi.c) — HTTP, [service_wifi.html](../bridge/main/service_wifi.html) — страница. Встраивание ресурсов задаёт [CMakeLists.txt](../bridge/main/CMakeLists.txt). |
 | Другие направления | [main](../main/) и [test.sh](../test.sh) образуют отдельную цель. [radio/models](../radio/models/) содержит модели EdgeTX, [research](../research/) — исследования, [ci](../ci/) и [workflows](../.github/workflows/) — автоматизацию проверок и упаковки. |
 
@@ -27,13 +27,13 @@
 | `sh ci/test.sh` | Включает предыдущую проверку bridge, тесты калибровки, моделей EdgeTX и упаковки. Для моделей нужны C++17 и исходники парсера EdgeTX 2.12.6 по пути из [check.sh](../radio/models/check.sh). |
 | `node --test tests/bench_regressions.mjs tests/limits_regressions.mjs` | Регрессии общих модулей в Node.js без браузера. |
 | `node tests/service_wifi.mjs` | Встроенная страница в Chrome с имитацией HTTP API. Скрипт запускает собственный локальный сервер. |
-| `TEST_PORT=8766 node tests/configurator.mjs` | USB-интерфейс в Chrome с имитацией Web Serial. Сначала запустите [сервер конфигуратора](OWNER.md#первый-запуск-без-платы) в другом терминале. |
+| `TEST_PORT=8766 node tests/configurator.mjs` | USB-интерфейс в Chrome с имитацией Web Serial. Сначала запустите [сервер конфигуратора](../README.md#быстрый-старт) в другом терминале. |
 
 Для браузерных тестов путь к Chrome можно задать переменной `CHROME`. Для отдельных сценариев добавьте к команде USB-теста один аргумент — `--status-only`, `--bench-only` или `--update-only`. Для последнего задайте `MQDR_TEST_BUILD` как путь к каталогу совместимой сборки с `bootloader/bootloader.bin` и `partition_table/partition-table.bin`. [tests/update.mjs](../tests/update.mjs) вызывается из USB-теста.
 
 ### Единый прогон C6
 
-Из корня проекта с C11, Python 3, Node.js (с `node:zlib.crc32`, проверено на 24), Chrome и подготовленным ESP-IDF выполните один из вариантов:
+Из корня проекта с C11, Python 3, Node.js 26 (с `node:zlib.crc32`), Chrome и подготовленным ESP-IDF выполните один из вариантов:
 
 ```sh
 sh ci/validate_c6.sh
@@ -59,8 +59,6 @@ sh bridge/build.sh esp32c6 service
 
 По умолчанию результаты находятся в `build-c6-unified/` и `build-c6-service/`. При заданном `MQDR_BUILD_ROOT=build-local` это `build-local/esp32c6-unified/` и `build-local/esp32c6-service/`. Вызов без режима выбирает `base`. Сборка не прошивает плату. [План испытаний](VALIDATION.md) отделяет программные результаты от физических проверок.
 
-Разбор диагностических кадров USB и Wi-Fi, проверки актуальности и статус напряжения общие, но сами таймеры, транспортная логика, state-машины сеансов и подтверждение операций пока разделены. Общая host-модель охватывает профиль L1; полные браузерные фикстуры пока отдельные. Следующий шаг — небольшими итерациями объединить тестовые состояния, затем вынести общие функции состояния и транспортные адаптеры без изменения поведения.
-
 ## Версия и упаковка
 
-Корневой `VERSION` задаёт базовый номер. CMake добавляет суффикс `-service-bench` для Service и `-bench` для остальных сборок bridge. При смене номера согласуйте футеры, описание платы, файлы и хеши каталога, список Pages и кэш PWA. Проверьте `python3 -B ci/validate_c6.py --catalog` и полный прогон C6. Workflow релиза проверяет тег `v<номер>` и упаковывает базовые ZIP. Каталог C6 содержит отдельные приложения Main и Service.
+Прошивки и конфигуратор имеют собственные номера. Правила тегов, состав артефактов и совместимость описаны в [VERSIONING.md](VERSIONING.md). Проверка локального каталога: `python3 -B ci/validate_c6.py --catalog`; тесты каталога: `node --test tests/firmware_catalog.mjs`.

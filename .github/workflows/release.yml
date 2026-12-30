@@ -56,12 +56,12 @@ jobs:
         env:
           RELEASE_TAG: ${{ github.ref_name }}
         run: python3 -B ci/package_distributions.py firmware dist
-      - name: Create bench prerelease
+      - name: Create firmware release
         working-directory: dist
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease \
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --latest=false \
             --title "MQDR Plane Firmware ${GITHUB_REF_NAME#firmware-v}" \
-            --notes "Bench firmware builds; physical qualification not established. Separate configurator release." \
+            --notes "Firmware packages. Automated software checks passed. Verify hardware configuration and installation-specific operating checks before use. Configurator is published separately." \
             *.zip *.zip.sha256 *.bin *.bin.sha256 firmware-manifest.json
