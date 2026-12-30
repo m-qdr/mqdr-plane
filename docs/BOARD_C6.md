@@ -24,7 +24,7 @@ python3 tests/test_board_c6.py
 
 PROJECT_VER для Service — `1.0.0-service-bench`, для остальных режимов — `1.0.0-bench`.
 
-| Символ | GPIO | Назначение | Базовая (`base`) | Main (`unified`) | Service (`service`) | Телеметрия (`telemetry`) |
+| Символ | GPIO | Назначение | Базовая (`base`) | Main | Service (`service`) | Телеметрия (`telemetry`) |
 |---|---|---|---|---|---|---|
 | `RX_PIN` | 2 | Вход CRSF UART1 | RX | RX | — | RX |
 | `S1` | 18 | Элероны · CH1 | PWM | PWM | Стенд | PWM |

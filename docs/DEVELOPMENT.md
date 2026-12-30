@@ -7,7 +7,7 @@
 | Задача | Где искать |
 | --- | --- |
 | [Профиль ESP32-C6 Super Mini](BOARD_C6.md) | Сверка назначений и режимов сборки через `python3 ci/board_c6.py`. |
-| Основная сборка ESP32-C6 | [bridge/main/app.c](../bridge/main/app.c) — вход в приложение. [bridge/build.sh](../bridge/build.sh) выбирает профиль из [profiles.json](../bridge/profiles.json) и режим сборки. Main обозначен как `unified`, Service как `service`. |
+| Основная сборка ESP32-C6 | [bridge/main/app.c](../bridge/main/app.c) — вход в приложение. [bridge/build.sh](../bridge/build.sh) выбирает профиль из [profiles.json](../bridge/profiles.json) и режим сборки. Два основных образа — Main и Service. |
 | Приём и диагностика | [receiver.c](../bridge/main/receiver.c) обрабатывает CRSF, [monitor.h](../bridge/main/monitor.h) формирует снимки, [usb_adc.h](../bridge/main/usb_adc.h) описывает обмен по USB для измерений. |
 | Настройки и напряжение | [profile.c](../bridge/main/profile.c), [output_limits.h](../bridge/main/output_limits.h), [battery.c](../bridge/main/battery.c) и [adc_c6.c](../bridge/main/adc_c6.c). |
 | USB-конфигуратор | [index.html](../configurator/index.html) и [app.js](../configurator/app.js) — страницы и Web Serial. [firmware_catalog.js](../configurator/firmware_catalog.js) — каталог версий, [update.js](../configurator/update.js) — мастер, [firmware](../configurator/firmware/) — локальные образы, [sw.js](../configurator/sw.js) — кеш приложения. |
@@ -42,7 +42,7 @@ sh ci/validate_c6.sh --skip-build
 sh ci/validate_c6.sh --skip-build /path/to/build-root
 ```
 
-Второй вариант использует существующие `.sdk/idf` и `.tools` соседнего репозитория с Python 3.13. Результаты сборки остаются в `build-validate-c6` (можно задать `MQDR_BUILD_ROOT=build-local`). Для повторной проверки без компиляции нужны оба подкаталога `esp32c6-unified` и `esp32c6-service`, в каждом — `mqdr_crsf.bin`, `bootloader/bootloader.bin` и `partition_table/partition-table.bin`. В этом режиме соответствие исходникам всей прошивки не гарантируется.
+Второй вариант использует существующие `.sdk/idf` и `.tools` соседнего репозитория с Python 3.13. Результаты сборки остаются в `build-validate-c6` (можно задать `MQDR_BUILD_ROOT=build-local`). Для повторной проверки без компиляции сохраните оба каталога сборок Main и Service, в каждом — `mqdr_crsf.bin`, `bootloader/bootloader.bin` и `partition_table/partition-table.bin`. В этом режиме соответствие исходникам всей прошивки не гарантируется.
 
 Сценарий проверяет образы, размер раздела, точное включение HTML и пяти JS в Service, размеры и SHA-256 всего каталога PWA и список кеширования. Далее идут host-тесты корня, bridge, калибровки и упаковки, проверка описания C6, регрессии Node и общего протокола, Wi-Fi и USB с имитацией устройства, офлайн-перезагрузка и мастер обновления. Проверка моделей EdgeTX остаётся в `sh ci/test.sh`. Серверы слушают свободные порты 127.0.0.1, Chrome запускается без окна и звука во временных профилях. Для другого пути к браузеру задайте `CHROME`.
 
@@ -50,14 +50,7 @@ sh ci/validate_c6.sh --skip-build /path/to/build-root
 
 ## Локальная сборка ESP32-C6
 
-В подготовленном окружении ESP-IDF с CMake и Ninja выполните нужную команду. Если локальный набор `.tools/py` отсутствует, скрипт ожидает активированное окружение с `IDF_PATH`.
-
-```sh
-sh bridge/build.sh esp32c6 unified
-sh bridge/build.sh esp32c6 service
-```
-
-По умолчанию результаты находятся в `build-c6-unified/` и `build-c6-service/`. При заданном `MQDR_BUILD_ROOT=build-local` это `build-local/esp32c6-unified/` и `build-local/esp32c6-service/`. Вызов без режима выбирает `base`. Сборка не прошивает плату. [План испытаний](VALIDATION.md) отделяет программные результаты от физических проверок.
+Для локальной сборки и проверки обоих образов Main и Service используйте единый прогон C6 выше. Для отдельного образа параметры и пути результатов описаны в [bridge/build.sh](../bridge/build.sh). При отсутствии локального набора `.tools/py` требуется активированное окружение ESP-IDF с `IDF_PATH`. Сборка не прошивает плату. [План испытаний](VALIDATION.md) отделяет программные результаты от физических проверок.
 
 ## Версия и упаковка
 
